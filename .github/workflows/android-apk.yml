@@ -1,0 +1,72 @@
+name: APK Android
+
+# Compila el APK en cada cambio de la rama android y lo publica como release.
+# Enlace fijo para descargar la última versión:
+#   https://github.com/facszero/muelle03/releases/latest/download/muelle03.apk
+on:
+  push:
+    branches: [android]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: apk-android
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+          cache: gradle
+
+      - uses: android-actions/setup-android@v3
+
+      - name: Dependencias
+        run: npm ci
+
+      - name: Copiar el juego al proyecto Android
+        run: npx cap sync android
+
+      - name: Compilar APK
+        working-directory: android
+        run: |
+          chmod +x gradlew
+          ./gradlew assembleDebug --no-daemon --stacktrace
+
+      - name: Preparar archivo
+        run: cp android/app/build/outputs/apk/debug/app-debug.apk muelle03.apk
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: muelle03-apk-${{ github.run_number }}
+          path: muelle03.apk
+
+      - name: Publicar release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: apk-${{ github.run_number }}
+          target_commitish: ${{ github.sha }}
+          name: Muelle 03 — APK ${{ github.run_number }}
+          make_latest: true
+          files: muelle03.apk
+          body: |
+            APK de Muelle 03 compilado desde la rama `android` (commit ${{ github.sha }}).
+
+            Para instalar en Android: descargar `muelle03.apk` desde el teléfono, abrirlo y permitir
+            "instalar apps de origen desconocido" para el navegador cuando lo pida.
+            Cada versión nueva se instala encima de la anterior y conserva el nivel guardado.
+
+            Firmado con clave de depuración: sirve para instalar en equipos propios, no para Play Store.

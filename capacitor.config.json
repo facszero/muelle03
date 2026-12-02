@@ -1,0 +1,8 @@
+{
+  "appId": "io.github.facszero.muelle03",
+  "appName": "Muelle 03",
+  "webDir": "www",
+  "android": {
+    "backgroundColor": "#07090c"
+  }
+}

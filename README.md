@@ -1,18 +1,44 @@
-# Muelle 03
+# Muelle 03 — versión Android
 
-FPS por niveles en three.js r128. El escenario, las texturas y el audio son procedurales; los assets externos son modelos GLB: `soldado.glb` (enemigos animados) y seis vehículos de decorado (`autoelevador`, `tractor_azul`, `tractor_rojo`, `camion_contenedor`, `camion_cisterna`, `locomotora`).
+FPS en three.js creado por Fernando Cañete, empaquetado como app Android con [Capacitor](https://capacitorjs.com).
 
-Un puerto de noche y con lluvia. La campaña tiene diez niveles de tres oleadas cada uno; al despejar una zona se abre el portón hacia la siguiente. Hay cinco zonas (patio de contenedores, playa ferroviaria, playa de camiones y aduana, terminal de graneles y dique seco) que se recorren dos veces en ese orden. En los niveles 3 y 6, tras las tres oleadas, aparece una unidad pesada U-347 (`jefe.glb`); en el nivel 10 son dos, una detrás de la otra. El progreso se guarda en el navegador.
+Esta es la rama `android`. La versión web sigue en `main` (publicada en GitHub Pages) y la versión web
+congelada antes de crear esta rama está en la rama `web-v1.0`.
 
-Creado por Fernando Cañete.
+## Descargar e instalar
 
-## Jugar
+Última versión: <https://github.com/facszero/muelle03/releases/latest/download/muelle03.apk>
 
-Publicarlo con GitHub Pages o servir la carpeta con cualquier servidor web (`index.html` y los `.glb` juntos). Abierto directamente como archivo local, los modelos no cargan y se usan versiones simplificadas.
+1. Abrir el enlace desde el teléfono y descargar `muelle03.apk`.
+2. Abrir el archivo descargado. Android pide permiso para instalar apps de origen desconocido desde el navegador: aceptarlo.
+3. Cada APK nuevo se instala encima del anterior y conserva el nivel guardado.
 
-- Escritorio: WASD, ratón, clic para disparar, clic derecho para la mira, R recarga, Espacio salta, Mayús corre.
-- Móvil: pulgar izquierdo para moverse, derecho para mirar, botones de fuego, salto y recarga. Mejor en horizontal.
+## Diferencias con la versión web
 
-Necesita conexión a internet la primera vez: carga three.js desde cdnjs y jsDelivr.
+- Todo va dentro del APK (three.js, fuente, modelos 3D): funciona sin conexión y no espera descargas.
+- Pantalla completa inmersiva y orientación horizontal fijas; la pantalla no se apaga mientras se juega.
+- Sin botón de pantalla completa.
 
-Los drones cuadrúpedos usan `cuadrupedo.glb` (modelo con esqueleto; el paso se anima por código).
+## Estructura
+
+- `www/`: el juego (`index.html`, modelos `.glb`, `lib/` con three.js r128 y complementos, `fonts/` con Saira Condensed).
+- `android/`: proyecto Android generado por Capacitor y ajustado (`MainActivity.java`, `AndroidManifest.xml`, `app/build.gradle`, íconos y pantalla de inicio).
+- `.github/workflows/android-apk.yml`: compila el APK en GitHub Actions con cada cambio de la rama y lo publica como release.
+
+## Compilar localmente
+
+Requiere Node 22, JDK 21 y el SDK de Android.
+
+```
+npm ci
+npx cap sync android
+cd android && ./gradlew assembleDebug
+```
+
+El APK queda en `android/app/build/outputs/apk/debug/app-debug.apk`.
+
+## Firma
+
+El APK se firma con una clave de depuración fija (`android/app/muelle03-debug.keystore`) para que las actualizaciones
+se instalen sin desinstalar. No sirve para publicar en Play Store: para eso hace falta una clave propia, guardada como
+secreto del repositorio y nunca dentro del código.

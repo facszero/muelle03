@@ -4,8 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
 <title>Muelle 03</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Saira+Condensed:wght@400;600;800&display=swap" rel="stylesheet">
+<style>@font-face{font-family:"Saira Condensed";font-weight:400;font-display:swap;src:url(fonts/saira-condensed-latin-400-normal.woff2) format("woff2")}@font-face{font-family:"Saira Condensed";font-weight:600;font-display:swap;src:url(fonts/saira-condensed-latin-600-normal.woff2) format("woff2")}@font-face{font-family:"Saira Condensed";font-weight:800;font-display:swap;src:url(fonts/saira-condensed-latin-800-normal.woff2) format("woff2")}</style>
 <style>
 :root{--ice:#dbeeff;--sodium:#ffb454;--alarm:#ff4133;--teal:#57e0d0;--asphalt:#06080b;color-scheme:dark}
 *{box-sizing:border-box}
@@ -123,16 +122,17 @@ body.play #ov{opacity:0;pointer-events:none}
   <p id="ovC">Creado por Fernando Cañete</p>
 </div>
 
-<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/shaders/CopyShader.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/shaders/LuminosityHighPassShader.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/postprocessing/EffectComposer.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/postprocessing/RenderPass.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/postprocessing/ShaderPass.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/postprocessing/UnrealBloomPass.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/GLTFLoader.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/utils/SkeletonUtils.js"></script>
+<script src="lib/three.min.js"></script>
+<script src="lib/CopyShader.js"></script>
+<script src="lib/LuminosityHighPassShader.js"></script>
+<script src="lib/EffectComposer.js"></script>
+<script src="lib/RenderPass.js"></script>
+<script src="lib/ShaderPass.js"></script>
+<script src="lib/UnrealBloomPass.js"></script>
+<script src="lib/GLTFLoader.js"></script>
+<script src="lib/SkeletonUtils.js"></script>
 <script>
+const IS_APP=!!(window.Capacitor&&window.Capacitor.isNativePlatform&&window.Capacitor.isNativePlatform());
 (function(){'use strict';
 const $=id=>document.getElementById(id);
 if(!window.THREE){$('go').textContent='No se pudo cargar el motor 3D';return}
@@ -1501,7 +1501,7 @@ function resetLevel(){P.pos.set(Z.start[0],0,Z.start[1]);P.cy=0;P.vel.set(0,0,0)
   for(const d of foes){d.alive=false;d.st='off';d.g.visible=false}bossClear();snd.hum(0);for(const b of FX.bolts){b.on=false;b.g.visible=false}
   phase='waves';t0=time;drawAmmo();hud.hp();hud.ammo();startWave(0)}
 function overlay(kind,extra){const tt=$('ovT'),p=$('ovP'),k=$('ovK'),go=$('go');go.disabled=false;
-  const ctl=isTouch?'Pulgar izquierdo para moverte, derecho para mirar. Mejor en horizontal.':'WASD para moverte, ratón para apuntar, clic para disparar, clic derecho para la mira, R recarga, Q cambia de arma, G lanza granada, Espacio salta, Mayús corre, F pantalla completa.';
+  const ctl=isTouch?'Pulgar izquierdo para moverte, derecho para mirar.'+(IS_APP?'':' Mejor en horizontal.')+'':'WASD para moverte, ratón para apuntar, clic para disparar, clic derecho para la mira, R recarga, Q cambia de arma, G lanza granada, Espacio salta, Mayús corre, F pantalla completa.';
   $('nw').hidden=!(kind==='menu'&&level>1);$('ql').hidden=kind!=='menu';$('ovC').hidden=kind!=='menu';
   if(kind==='menu'){k.textContent=ctl;go.textContent=level>1?'Continuar en el nivel '+level:'Entrar al muelle';if(vehPending){go.disabled=true;go.textContent='Cargando modelos…'}}
   else if(kind==='pause'){tt.innerHTML='<span>Muelle 03</span>En pausa';p.textContent='El equipo de asalto espera. La lluvia no.';k.textContent=ctl;go.textContent='Seguir'}
@@ -1523,7 +1523,7 @@ document.addEventListener('pointerlockchange',()=>{if(document.pointerLockElemen
 document.addEventListener('pointerlockerror',()=>{if(!everLocked)noPL=true});
 document.addEventListener('visibilitychange',()=>{if(document.hidden){pause();if(document.pointerLockElement)document.exitPointerLock()}});
 /* pantalla completa */
-const fsRoot=document.documentElement,fsOK=!!(fsRoot.requestFullscreen||fsRoot.webkitRequestFullscreen)&&(document.fullscreenEnabled!==false);
+const fsRoot=document.documentElement,fsOK=!IS_APP&&!!(fsRoot.requestFullscreen||fsRoot.webkitRequestFullscreen)&&(document.fullscreenEnabled!==false);
 const fsOn=()=>!!(document.fullscreenElement||document.webkitFullscreenElement);
 function toggleFs(){if(!fsOK)return;try{if(fsOn()){(document.exitFullscreen||document.webkitExitFullscreen).call(document)}else{const pr=(fsRoot.requestFullscreen||fsRoot.webkitRequestFullscreen).call(fsRoot,{navigationUI:'hide'});if(pr&&pr.catch)pr.catch(()=>{})}}catch(e){}}
 function fsSync(){$('fs').textContent=fsOn()?'Salir de pantalla completa':'Pantalla completa';$('bS').classList.toggle('on',fsOn())}
